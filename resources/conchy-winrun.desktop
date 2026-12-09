@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Conchy Windows Runner
+GenericName=Windows Program Launcher
+Comment=Run Windows executables and installers via Proton or Wine
+Exec=conchy-winrun %f
+Icon=application-x-executable
+Terminal=false
+NoDisplay=true
+MimeType=application/x-ms-dos-executable;application/vnd.microsoft.portable-executable;application/x-msi;application/x-msdownload;
+Categories=System;Utility;
