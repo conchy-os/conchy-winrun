@@ -14,6 +14,8 @@ The preview resolves the backend, prefix and trust status without starting the W
 
 ## Run an application
 
+Double-click an `.exe` or `.msi` in Conchy Files. The desktop handler uses `conchy-winrun --gui` to show a confirmation dialog through the Conchy portal. Press Escape to cancel. The checkbox remembers approval for that file. If the dialog is unavailable, an untrusted file stays closed.
+
 For a file you trust, use `conchy-winrun ./setup.exe` or `conchy-winrun ./setup.msi`. Pass application arguments after `--`. The first launch asks for confirmation. Choosing to remember a file ties the decision to its path and SHA-256 digest. A changed file triggers a new prompt.
 
 A Wine prefix does **not** isolate an executable from your files. Only run software from a source you trust.

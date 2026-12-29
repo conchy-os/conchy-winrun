@@ -1,5 +1,7 @@
 //! CLI entrypoint for `conchy-winrun`.
 
+mod gui;
+
 use std::io::{self, BufRead, Write};
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
@@ -24,6 +26,10 @@ struct Cli {
     /// Additional arguments forwarded to the Windows program (after `--`).
     #[arg(last = true)]
     args: Vec<String>,
+
+    /// Ask for confirmation through the Conchy desktop portal instead of stdin.
+    #[arg(long)]
+    gui: bool,
 
     /// Skip the first-run confirmation prompt for this invocation only.
     #[arg(short = 'y', long = "yes")]
@@ -121,7 +127,8 @@ fn try_main() -> Result<u8> {
     };
 
     let search_paths = path_dirs_from_env();
-    let report = run_with_prompter(&opts, &paths, &search_paths, prompt_user)?;
+    let prompt = if cli.gui { gui::prompt } else { prompt_user };
+    let report = run_with_prompter(&opts, &paths, &search_paths, prompt)?;
 
     if cli.json {
         println!("{}", serde_json::to_string_pretty(&report)?);

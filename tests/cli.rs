@@ -246,7 +246,12 @@ fn scan_only_generates_desktop_entries_without_launching() {
 fn desktop_resource_declares_required_windows_mime_types() {
     let manifest_dir = Path::new(env!("CARGO_MANIFEST_DIR"));
     let desktop = fs::read_to_string(manifest_dir.join("resources/conchy-winrun.desktop")).unwrap();
-    assert!(desktop.contains("Exec=conchy-winrun %f"));
+    assert!(
+        desktop
+            .lines()
+            .any(|line| line == "Exec=conchy-winrun --gui %f")
+    );
+    assert!(desktop.lines().any(|line| line == "Terminal=false"));
     for mime in [
         "application/x-ms-dos-executable",
         "application/vnd.microsoft.portable-executable",
@@ -258,4 +263,17 @@ fn desktop_resource_declares_required_windows_mime_types() {
             "resources/conchy-winrun.desktop missing MIME type {mime}"
         );
     }
+}
+
+#[test]
+fn desktop_launch_fails_closed_without_a_session_bus() {
+    let env = TestEnv::new();
+    let marker = env.root.path().join("launched");
+    env.install_fake_backend("wine", &format!("echo ran > '{}'", marker.display()));
+    let exe = env.create_sample_file("Setup test.EXE", b"MZ");
+    // Even piped approval must not replace a missing desktop confirmation.
+    let output = env.run_cli(&["--gui", exe.to_str().unwrap()], Some("t\n"));
+    assert!(!output.status.success());
+    assert!(!marker.exists());
+    assert!(!env.state_home.join("conchy-winrun/trusted.json").exists());
 }
